@@ -1,29 +1,25 @@
 package com.example.m3t3_6
 
 import android.os.Bundle
-import android.telecom.Call
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.autofill.contentType
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -33,15 +29,16 @@ class MainActivity : ComponentActivity() {
     companion object{
         private const val TAG = "LifeCycleTest"
     }
+    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Log.d(TAG,"onCreate вызван")
         enableEdgeToEdge()
         setContent {
-            Column() {
-                AppNavigation()
-            }
+            val windowSize = calculateWindowSizeClass(activity = this)
+            AdaptiveApp(windowSize = windowSize.widthSizeClass)
         }
+
     }
     override fun onStart(){
         super.onStart()
@@ -60,6 +57,28 @@ class MainActivity : ComponentActivity() {
         Log.d(TAG,"onDestroy вызван")
     }
 }
+@Composable
+fun AdaptiveApp(
+    windowSize: WindowWidthSizeClass,
+    vm: CounterViewModel = viewModel()
+) {
+    when (windowSize) {
+        WindowWidthSizeClass.Compact -> {
+            AppNavigation(vm = vm)
+        }
+        else -> {
+            Row(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.weight(1f)) {
+                    CounterScreen(vm = vm, onNavigatToDetails = {})
+                }
+                Box(modifier = Modifier.weight(1f)) {
+                    Chet(num = vm.count, onNavigateToHome = {})
+                }
+            }
+        }
+    }
+}
+
 @Composable
 fun CounterScreen(
     vm: CounterViewModel,
@@ -102,7 +121,7 @@ fun Chet(
 }
 
 @Composable
-fun AppNavigation(){
+fun AppNavigation(vm: CounterViewModel) {
     val vm: CounterViewModel = viewModel()
     val navController = rememberNavController()
     NavHost(
